@@ -1,0 +1,412 @@
+{% extends './base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/dashboard_styles.css' %}">
+
+<div class="dashboard-container">
+    
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back! Here's your insurance company overview</p>
+            </div>
+            <div class="header-right">
+                <button class="btn-messages" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">{{ unread_messages }}</span>
+                    <span>Messages</span>
+                </button>
+                <div class="date-display">
+                    <i class="fas fa-calendar"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="stats-overview">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_clients }}</h3>
+                <p>Total Clients</p>
+                <span class="stat-change positive">+{{ new_clients_month }} this month</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <i class="fas fa-file-contract"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ active_policies }}</h3>
+                <p>Active Policies</p>
+                <span class="stat-change positive">{{ policy_growth }}% growth</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ pending_claims }}</h3>
+                <p>Pending Claims</p>
+                <span class="stat-change">Awaiting review</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-info">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-details">
+                <h3>UGX {{ total_revenue|floatformat:0 }}</h3>
+                <p>Total Revenue</p>
+                <span class="stat-change positive">+{{ revenue_growth }}% vs last month</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+        
+        <!-- Line Chart: Member Growth -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2><i class="fas fa-chart-line"></i> Member Growth Over Time</h2>
+                <button class="btn-export" title="Export Data">
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Pie Chart: Demographics -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2><i class="fas fa-chart-pie"></i> Consumer Demographics</h2>
+                <button class="btn-export" title="Export Data">
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Bar Chart: Insurance Demand -->
+        <div class="chart-card full-width">
+            <div class="chart-header">
+                <h2><i class="fas fa-chart-bar"></i> Insurance Type Demand Trends</h2>
+                <button class="btn-export" title="Export Data">
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Growth Section -->
+    <div class="location-section">
+        <div class="section-header">
+            <h2><i class="fas fa-map-marked-alt"></i> Location Market Growth</h2>
+            <p>Regional distribution of clients across Uganda</p>
+        </div>
+        <div class="location-grid" id="locationGrid">
+            <!-- Dynamically populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity">
+        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+        <div class="activity-list">
+            {% for activity in recent_activities %}
+            <div class="activity-item">
+                <div class="activity-icon {{ activity.type }}">
+                    <i class="fas fa-{{ activity.icon }}"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>{{ activity.title }}</h4>
+                    <p>{{ activity.description }}</p>
+                    <span class="activity-time">{{ activity.time }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- iPhone-Style Notification Panel -->
+<div class="notification-panel" id="notificationPanel">
+    <div class="notification-header">
+        <h3><i class="fas fa-envelope"></i> Messages</h3>
+        <button class="btn-close" onclick="toggleNotifications()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="notification-content" id="notificationContent">
+        {% for message in contact_messages %}
+        <div class="notification-item" data-id="{{ message.id }}">
+            <div class="notification-avatar">
+                {{ message.name|first|upper }}
+            </div>
+            <div class="notification-body">
+                <div class="notification-sender">
+                    <strong>{{ message.name }}</strong>
+                    <span class="notification-time">{{ message.date_sent|timesince }} ago</span>
+                </div>
+                <div class="notification-email">{{ message.email }}</div>
+                <div class="notification-message">{{ message.message|truncatewords:15 }}</div>
+                <div class="notification-actions">
+                    <button class="btn-action-small btn-view" onclick="viewMessage({{ message.id }})">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="btn-action-small btn-reply" onclick="replyMessage('{{ message.email }}')">
+                        <i class="fas fa-reply"></i> Reply
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-notifications">
+            <i class="fas fa-inbox"></i>
+            <p>No messages yet</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Overlay for notification panel -->
+<div class="notification-overlay" id="notificationOverlay" onclick="toggleNotifications()"></div>
+
+<script>
+    // Live Data from Django
+    const marketSizeData = {{ market_size_json|safe }};
+    const demographicsData = {{ demographics_json|safe }};
+    const insuranceDemandData = {{ insurance_demand_json|safe }};
+    const locationGrowthData = {{ location_growth_json|safe }};
+
+    // Display current date
+    const dateDisplay = document.getElementById('currentDate');
+    const today = new Date();
+    dateDisplay.textContent = today.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+    });
+
+    // Line Chart - Member Growth
+    const lineCtx = document.getElementById('lineChart').getContext('2d');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: marketSizeData.map(item => item[0]),
+            datasets: [{
+                label: 'Members',
+                data: marketSizeData.map(item => item[1]),
+                borderColor: '#1e3c72',
+                backgroundColor: 'rgba(30, 60, 114, 0.1)',
+                borderWidth: 3,
+                pointRadius: 6,
+                pointBackgroundColor: '#1e3c72',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 3,
+                pointHoverRadius: 8,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 60, 114, 0.95)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#495057', font: { weight: '600' } }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { color: '#495057', font: { weight: '600' } }
+                }
+            }
+        }
+    });
+
+    // Pie Chart - Demographics
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: demographicsData.map(d => d.name),
+            datasets: [{
+                data: demographicsData.map(d => d.value),
+                backgroundColor: ['#1e3c72', '#2a5298', '#4a90e2', '#6ba3e8', '#90c0f0'],
+                borderColor: '#fff',
+                borderWidth: 4,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        font: { size: 13, weight: '600' },
+                        color: '#495057',
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 60, 114, 0.95)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 12,
+                    cornerRadius: 8
+                }
+            }
+        }
+    });
+
+    // Bar Chart - Insurance Demand
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: insuranceDemandData.map(d => d.name),
+            datasets: [{
+                label: 'Total Coverage (UGX)',
+                data: insuranceDemandData.map(d => d.demand),
+                backgroundColor: '#2a5298',
+                borderRadius: 8,
+                borderSkipped: false,
+                hoverBackgroundColor: '#1e3c72'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 60, 114, 0.95)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return 'UGX ' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { 
+                        color: '#495057', 
+                        font: { weight: '600' },
+                        callback: function(value) {
+                            return 'UGX ' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#495057', font: { weight: '600' } }
+                }
+            }
+        }
+    });
+
+    // Location Grid Population
+    const locationGrid = document.getElementById('locationGrid');
+    locationGrowthData.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'location-item';
+        div.innerHTML = `
+            <div class="location-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h3>${item.region}</h3>
+            <div class="location-progress">
+                <div class="progress-bar" style="width: ${item.growth}%"></div>
+            </div>
+            <p>${item.growth}% Market Share</p>
+        `;
+        locationGrid.appendChild(div);
+    });
+
+    // Notification Panel Functions
+    function toggleNotifications() {
+        const panel = document.getElementById('notificationPanel');
+        const overlay = document.getElementById('notificationOverlay');
+        const isOpen = panel.classList.contains('active');
+        
+        if (isOpen) {
+            panel.classList.remove('active');
+            overlay.classList.remove('active');
+        } else {
+            panel.classList.add('active');
+            overlay.classList.add('active');
+        }
+    }
+
+    function viewMessage(messageId) {
+        window.location.href = `/admin/messages/${messageId}/`;
+    }
+
+    function replyMessage(email) {
+        window.location.href = `mailto:${email}`;
+    }
+
+    // Auto-scroll notifications (iPhone style)
+    const notificationContent = document.getElementById('notificationContent');
+    if (notificationContent && notificationContent.children.length > 0) {
+        let scrollPosition = 0;
+        const scrollSpeed = 0.5;
+        
+        function autoScroll() {
+            if (notificationContent.scrollHeight > notificationContent.clientHeight) {
+                scrollPosition += scrollSpeed;
+                if (scrollPosition >= notificationContent.scrollHeight - notificationContent.clientHeight) {
+                    scrollPosition = 0;
+                }
+                notificationContent.scrollTop = scrollPosition;
+            }
+        }
+        
+        // Uncomment to enable auto-scroll
+        // setInterval(autoScroll, 50);
+    }
+</script>
+
+{% endblock content %}

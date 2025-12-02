@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MK Insurance Co.</title>
+    <link rel="stylesheet" href="{% static 'css/navbar_styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/insurance_header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/insuranceforms.css' %}">
+    <link rel="stylesheet" href="{% static 'css/insurancetable.css' %}">
+    <link rel="stylesheet" href="{% static 'css/view_clients.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login_register.css' %}">
+    <link rel="stylesheet" href="{% static 'css/node_modules/@fortawesome/fontawesome-free/css/all.min.css' %}">
+    <script src="{% static 'js/chart.min.js' %}"></script>
+</head>
+<body>
+   
+    <header class="insurance-header">
+        <div class="header-container">
+            <!-- Logo Section -->
+            <div class="logo-section">
+                <i class="fas fa-shield-alt logo-icon"></i>
+                <span class="logo-text">MK Insurance Co.</span>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="main-navigation">
+                {% if not user.is_staff %}
+                    <!-- Client Navigation -->
+                    <a href="{% url 'home' %}" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="{% url 'register' %}" class="nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Register</span>
+                    </a>
+                {% endif %}
+
+                {% if user.is_staff %}
+                    <!-- Staff Navigation -->
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{% url 'viewclients' %}" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Clients</span>
+                    </a>
+                    <a href="{% url 'home' %}" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="{% url 'register' %}" class="nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Register</span>
+                    </a>
+                    <a href="{% url 'admin:login' %}" class="nav-link">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Database</span>
+                    </a>
+                {% endif %}
+            </nav>
+
+            <!-- User Actions -->
+            <div class="user-actions">
+                {% if user.is_staff %}
+                    <button class="btn-logout" onclick="location.href='{% url 'logout' %}'">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                {% else %}
+                    <button class="btn-login" onclick="location.href='{% url 'login' %}'">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Staff Login</span>
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}
+            <!-- Page-specific content goes here -->
+            {% endblock %}
+        </div>
+    </main>
+
+    {% block stuff %}
+    {% endblock stuff %}
+</body>
+</html>

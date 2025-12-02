@@ -1,0 +1,67 @@
+{% extends './base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/insurance_forms.css' %}">
+
+<div class="form-page-container">
+    <div class="form-card verification-card">
+        <div class="form-header">
+            <div class="form-icon verify-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <h2>Verify Client</h2>
+            <p class="form-subtitle">Enter client details to verify identity</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="insurance-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="client_id">
+                    <i class="fas fa-id-card"></i>
+                    Client ID
+                </label>
+                <input type="text" id="client_id" name="client_id" required placeholder="Enter client ID">
+            </div>
+
+            <div class="form-group">
+                <label for="name">
+                    <i class="fas fa-user"></i>
+                    Full Name
+                </label>
+                <input type="text" id="name" name="name" required placeholder="Enter full name">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">
+                    <i class="fas fa-phone"></i>
+                    Phone Number
+                </label>
+                <input type="text" id="phone" name="phone" required placeholder="Enter phone number">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check-circle"></i>
+                    Verify Client
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}

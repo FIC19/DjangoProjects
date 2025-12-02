@@ -1,0 +1,64 @@
+{% extends './base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/insurance_tables.css' %}">
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="header-text">
+                <h1>All Claims</h1>
+                <p>View and manage all submitted insurance claims</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Client</th>
+                        <th>Policy Type</th>
+                        <th>Claim Amount</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td><span class="badge badge-id">#{{ claim.claim_id }}</span></td>
+                        <td>
+                            <div class="client-cell">
+                                <i class="fas fa-user-circle"></i>
+                                <span>{{ claim.client.name }}</span>
+                            </div>
+                        </td>
+                        <td><span class="policy-type">{{ claim.policy.policy_type }}</span></td>
+                        <td><span class="amount">${{ claim.claim_amount|floatformat:2 }}</span></td>
+                        <td>
+                            <span class="status-badge status-{{ claim.status|lower }}">
+                                {{ claim.status }}
+                            </span>
+                        </td>
+                        <td>{{ claim.claim_date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No claims submitted yet</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock content %}

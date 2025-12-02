@@ -1,0 +1,59 @@
+{% extends './base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/insurance_tables.css' %}">
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-hands-helping"></i>
+            </div>
+            <div class="header-text">
+                <h1>Service Providers</h1>
+                <p>Our trusted network of partnered service providers</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Provider</th>
+                        <th>Service</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in services %}
+                    <tr>
+                        <td>
+                            <div class="client-cell">
+                                <i class="fas fa-building"></i>
+                                <span>{{ item.provider }}</span>
+                            </div>
+                        </td>
+                        <td>{{ item.service }}</td>
+                        <td>
+                            <a href="tel:{{ item.contact }}" class="contact-link">
+                                <i class="fas fa-phone"></i>
+                                {{ item.contact }}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No service providers added yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock content %}
