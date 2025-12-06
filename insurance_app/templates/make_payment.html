@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Make Payment - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card payment-card">
+        <div class="form-header">
+            <div class="form-icon payment-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h2>Make Payment</h2>
+            <p class="form-subtitle">Process insurance premium payment</p>
+        </div>
+
+        <!-- Payment Summary -->
+        <div class="payment-summary">
+            <div class="summary-row">
+                <span class="summary-label">Client:</span>
+                <span class="summary-value">{{ customer.full_name }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Client ID:</span>
+                <span class="summary-value">{{ customer.client_id }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Policy Type:</span>
+                <span class="summary-value">{{ policy.get_policy_type_display }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Coverage Amount:</span>
+                <span class="summary-value">${{ policy.coverage_amount|floatformat:2 }}</span>
+            </div>
+            <div class="summary-row highlight">
+                <span class="summary-label">Premium Amount:</span>
+                <span class="summary-value amount-large">${{ policy.premium_amount|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="insurance-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="payment_amount">
+                    <i class="fas fa-dollar-sign"></i>
+                    Payment Amount
+                </label>
+                <input 
+                    type="number" 
+                    name="payment_amount" 
+                    id="payment_amount" 
+                    step="0.01" 
+                    value="{{ policy.premium_amount }}" 
+                    required
+                    placeholder="0.00"
+                >
+                <small class="form-hint">Enter the amount you wish to pay</small>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_method">
+                    <i class="fas fa-wallet"></i>
+                    Payment Method
+                </label>
+                <select name="payment_method" id="payment_method" required>
+                    <option value="">Select payment method</option>
+                    <option value="cash">💵 Cash</option>
+                    <option value="mobile_money">📱 Mobile Money</option>
+                    <option value="bank_transfer">🏦 Bank Transfer</option>
+                    <option value="card">💳 Card</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_type">
+                    <i class="fas fa-tag"></i>
+                    Payment Type
+                </label>
+                <select name="payment_type" id="payment_type" required>
+                    <option value="premium">Premium Payment</option>
+                    <option value="installment">Installment Payment</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reference_number">
+                    <i class="fas fa-receipt"></i>
+                    Reference Number (Optional)
+                </label>
+                <input 
+                    type="text" 
+                    name="reference_number" 
+                    id="reference_number" 
+                    placeholder="Transaction reference number"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="notes">
+                    <i class="fas fa-comment"></i>
+                    Additional Notes (Optional)
+                </label>
+                <textarea 
+                    name="notes" 
+                    id="notes" 
+                    rows="3" 
+                    placeholder="Any additional information..."
+                ></textarea>
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Payment Information:</strong> After submitting, your payment will be processed and you will receive a confirmation. Please keep your reference number for future correspondence.
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'select_policy' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check-circle"></i> Process Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

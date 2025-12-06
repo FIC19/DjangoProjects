@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Client - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="form-card">
+        <div class="form-header">
+            <div class="form-icon verify-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <h2>Verify Client Identity</h2>
+            <p class="form-subtitle">Enter your details to verify your account</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="client_id">
+                    <i class="fas fa-id-card"></i>
+                    Client ID
+                </label>
+                <input type="text" name="client_id" id="client_id" placeholder="MKI-20241202-XXXX" required>
+            </div>
+
+            <div class="form-group">
+                <label for="full_name">
+                    <i class="fas fa-user"></i>
+                    Full Name
+                </label>
+                <input type="text" name="full_name" id="full_name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact">
+                    <i class="fas fa-phone"></i>
+                    Phone Number
+                </label>
+                <input type="text" name="contact" id="contact" placeholder="Enter your phone number" required>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'home' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check-circle"></i> Verify
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

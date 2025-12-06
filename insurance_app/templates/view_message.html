@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Messages - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="header-text">
+                <h1>My Messages</h1>
+                <p>Unread messages: <strong>{{ unread_count }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="messages-list">
+        {% for msg in messages_list %}
+        <div class="message-card {% if not msg.is_read %}message-unread{% endif %}">
+            <div class="message-icon">
+                <i class="fas fa-envelope{% if not msg.is_read %}-open{% endif %}"></i>
+            </div>
+            <div class="message-content">
+                <h3>{{ msg.subject }}</h3>
+                <p>{{ msg.message }}</p>
+                <span class="message-date">{{ msg.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            {% if not msg.is_read %}
+            <span class="unread-badge">New</span>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state-full">
+            <i class="fas fa-inbox"></i>
+            <p>No messages</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

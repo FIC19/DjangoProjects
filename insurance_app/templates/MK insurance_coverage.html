@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Coverage Details - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-umbrella"></i>
+            </div>
+            <div class="header-text">
+                <h1>Coverage Details</h1>
+                <p>Explore our comprehensive insurance coverage options</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="coverage-grid">
+        {% for policy in policies %}
+        <div class="coverage-card">
+            <div class="coverage-icon coverage-icon-{{ policy.policy_type }}">
+                <i class="fas {% if policy.policy_type == 'health' %}fa-heartbeat{% elif policy.policy_type == 'education' %}fa-graduation-cap{% elif policy.policy_type == 'accidents' %}fa-first-aid{% else %}fa-user-shield{% endif %}"></i>
+            </div>
+            
+            <h3>{{ policy.get_policy_type_display }}</h3>
+            
+            <div class="coverage-amount">
+                <span class="coverage-label">Coverage Amount</span>
+                <span class="coverage-value">${{ policy.coverage_amount|floatformat:2 }}</span>
+            </div>
+
+            <div class="coverage-premium">
+                <span class="coverage-label">Premium Amount</span>
+                <span class="coverage-value-small">${{ policy.premium_amount|floatformat:2 }}</span>
+            </div>
+            
+            <div class="coverage-details">
+                <h4><i class="fas fa-check-circle"></i> Coverage Details:</h4>
+                <p>{{ policy.coverage_details|default:"Comprehensive coverage for all related expenses and services. This policy provides extensive protection to ensure your peace of mind." }}</p>
+            </div>
+            
+            <div class="coverage-terms">
+                <h4><i class="fas fa-file-alt"></i> Terms & Conditions:</h4>
+                <p>{{ policy.terms_conditions|default:"Standard terms and conditions apply. Coverage is subject to policy limits and exclusions. Contact us for detailed information about your specific policy." }}</p>
+            </div>
+
+            {% if policy.service_provider %}
+            <div class="coverage-provider">
+                <h4><i class="fas fa-hospital"></i> Service Provider:</h4>
+                <p><strong>{{ policy.service_provider.name }}</strong></p>
+                <p class="provider-contact">{{ policy.service_provider.contact }}</p>
+            </div>
+            {% endif %}
+
+            <div class="coverage-dates">
+                <div class="date-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <div>
+                        <span class="date-label">Effective Date</span>
+                        <span class="date-value">{{ policy.effective_date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                <div class="date-item">
+                    <i class="fas fa-calendar-times"></i>
+                    <div>
+                        <span class="date-label">Expiration Date</span>
+                        <span class="date-value">{{ policy.expiration_date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state-full">
+            <i class="fas fa-info-circle"></i>
+            <p>No coverage information available</p>
+            <a href="{% url 'policies_list' %}" class="btn btn-primary">View Available Policies</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

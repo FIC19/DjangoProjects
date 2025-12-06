@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MK Insurance Co.</title>
+    <link rel="stylesheet" href="{% static 'css/navbar_styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/view_clients.css' %}">
+    <link rel="stylesheet" href="{% static 'css/services.css' %}">
+    <link rel="stylesheet" href="{% static 'css/policies.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
+    <link rel="stylesheet" href="{% static 'css/coveragepage.css' %}">
+    <link rel="stylesheet" href="{% static 'css/editeandresponsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/emptyandresponsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/node_modules/@fortawesome/fontawesome-free/css/all.min.css' %}">
+    <script src="{% static 'js/chart.min.js' %}"></script>
+</head>
+<body>
+    <!-- Fixed Header Navigation -->
+    <header class="main-header">
+        <div class="header-container">
+            <!-- Logo Section -->
+            <div class="logo-section">
+                <i class="fas fa-shield-alt logo-icon"></i>
+                <a href="{% url 'home' %}" class="logo-text">MK Insurance Co.</a>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="main-navigation">
+                <a href="{% url 'home' %}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <!-- Admin Navigation -->
+                        <a href="{% url 'admin_dashboard' %}" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{% url 'viewclients' %}" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Clients</span>
+                        </a>
+                        <a href="{% url 'all_payments' %}" class="nav-link">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span>Payments</span>
+                        </a>
+                        <a href="{% url 'pending_claims' %}" class="nav-link">
+                            <i class="fas fa-file-medical"></i>
+                            <span>Claims</span>
+                        </a>
+                    {% else %}
+                        <!-- Client Navigation -->
+                        <a href="{% url 'claim_dashboard' %}" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{% url 'policies' %}" class="nav-link">
+                            <i class="fas fa-file-contract"></i>
+                            <span>Policies</span>
+                        </a>
+                        <a href="{% url 'payment_list' %}" class="nav-link">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Payments</span>
+                        </a>
+                        <a href="{% url 'track_claim' %}" class="nav-link">
+                            <i class="fas fa-file-medical"></i>
+                            <span>My Claims</span>
+                        </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'services' %}" class="nav-link">
+                        <i class="fas fa-hospital"></i>
+                        <span>Services</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'coverage' %}" class="nav-link">
+                        <i class="fas fa-umbrella"></i>
+                        <span>Coverage</span>
+                    </a>
+                    <a href="{% url 'services' %}" class="nav-link">
+                        <i class="fas fa-hospital"></i>
+                        <span>Services</span>
+                    </a>
+                {% endif %}
+            </nav>
+
+            <!-- User Actions -->
+            <div class="user-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-welcome">Welcome, {{ user.first_name|default:user.username }}</span>
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="{% url 'register' %}" class="btn-register">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Register</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Messages Display -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas fa-info-circle"></i>
+            <span>{{ message }}</span>
+            <button class="close-alert" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>MK Insurance Co.</h3>
+                <p>Providing comprehensive insurance solutions for your peace of mind.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'coverage' %}">Coverage</a></li>
+                    <li><a href="{% url 'services' %}">Service Providers</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <p><i class="fas fa-phone"></i> +256 123 456 789</p>
+                <p><i class="fas fa-envelope"></i> info@mkinsurance.com</p>
+                <p><i class="fas fa-map-marker-alt"></i> Kampala, Uganda</p>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 MK Insurance Co. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-hide messages after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

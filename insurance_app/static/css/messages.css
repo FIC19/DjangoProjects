@@ -1,0 +1,82 @@
+.messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.message-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    transition: all 0.2s ease;
+}
+
+.message-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.message-unread {
+    border-left: 4px solid var(--light-blue);
+    background: #e3f2fd;
+}
+
+.message-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gray-100);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.message-unread .message-icon {
+    background: var(--light-blue);
+}
+
+.message-icon i {
+    font-size: 28px;
+    color: var(--light-blue);
+}
+
+.message-unread .message-icon i {
+    color: #ffffff;
+}
+
+.message-content {
+    flex: 1;
+}
+
+.message-content h3 {
+    font-size: 20px;
+    color: var(--primary-blue);
+    margin: 0 0 0.75rem 0;
+    font-weight: 700;
+}
+
+.message-content p {
+    color: var(--gray-700);
+    margin: 0 0 0.75rem 0;
+    line-height: 1.6;
+}
+
+.message-date {
+    font-size: 13px;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.unread-badge {
+    background: var(--light-blue);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}

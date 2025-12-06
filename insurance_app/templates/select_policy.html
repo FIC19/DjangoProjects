@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Select Policy - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="header-text">
+                <h1>Select Policy for Payment</h1>
+                <p>Client: <strong>{{ customer.full_name }}</strong> ({{ customer.client_id }})</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Info Card -->
+    <div class="client-info-card">
+        <div class="client-avatar">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="client-details">
+            <h3>{{ customer.full_name }}</h3>
+            <p><i class="fas fa-id-card"></i> Client ID: {{ customer.client_id }}</p>
+            <p><i class="fas fa-envelope"></i> {{ customer.email }}</p>
+            <p><i class="fas fa-phone"></i> {{ customer.contact }}</p>
+        </div>
+    </div>
+
+    <!-- Policies Table -->
+    <div class="table-container">
+        <div class="table-header-section">
+            <h2>Select a Policy to Make Payment</h2>
+            <p>Choose from your active policies below</p>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Policy ID</th>
+                        <th>Policy Type</th>
+                        <th>Coverage Amount</th>
+                        <th>Premium Amount</th>
+                        <th>Status</th>
+                        <th>Expires</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for policy in policies %}
+                    <tr>
+                        <td><span class="badge badge-blue">#{{ policy.id }}</span></td>
+                        <td>
+                            <div class="policy-type-cell">
+                                <i class="fas {% if policy.policy_type == 'health' %}fa-heartbeat{% elif policy.policy_type == 'education' %}fa-graduation-cap{% elif policy.policy_type == 'accidents' %}fa-first-aid{% else %}fa-user-shield{% endif %}"></i>
+                                <span>{{ policy.get_policy_type_display }}</span>
+                            </div>
+                        </td>
+                        <td class="amount">${{ policy.coverage_amount|floatformat:2 }}</td>
+                        <td class="amount premium-amount">${{ policy.premium_amount|floatformat:2 }}</td>
+                        <td>
+                            <span class="status-badge status-{{ policy.status }}">
+                                {{ policy.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ policy.expiration_date|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'make_payment' policy.id %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-dollar-sign"></i> Make Payment
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No active policies available for payment</p>
+                            <a href="{% url 'policies' %}" class="btn btn-primary">View All Policies</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

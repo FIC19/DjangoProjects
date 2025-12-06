@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pending Claims - MK Insurance Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="header-text">
+                <h1>Claims Management</h1>
+                <p>Review and process insurance claims</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ total_claims }}</h3>
+                <p>Total Claims</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ claims.count }}</h3>
+                <p>Pending Claims</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ approved_claims }}</h3>
+                <p>Approved Claims</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-red">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ rejected_claims }}</h3>
+                <p>Rejected Claims</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Claim #</th>
+                    <th>Customer</th>
+                    <th>Policy</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Date Filed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claims %}
+                <tr>
+                    <td><span class="badge badge-blue">#{{ claim.id }}</span></td>
+                    <td>{{ claim.policy.customer.full_name }}</td>
+                    <td>{{ claim.policy.get_policy_type_display }}</td>
+                    <td class="amount">${{ claim.claim_amount|floatformat:2 }}</td>
+                    <td>{{ claim.description|truncatewords:15 }}</td>
+                    <td>{{ claim.date_filed|date:"M d, Y" }}</td>
+                    <td>
+                        <form method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="claim_id" value="{{ claim.id }}">
+                            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No pending claims</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}View Clients - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    {% csrf_token %}
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="header-text">
+                <h1>Client Management</h1>
+                <p>View and manage all registered clients</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search by name, ID, email, or phone..." class="search-input">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <!-- ADD CLIENT BUTTON - Green with Plus Icon -->
+            <a href="{% url 'register' %}" class="btn btn-success" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-size: 16px;">
+                <i class="fas fa-plus-circle"></i>
+                Add Client
+            </a>
+        </div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Client ID</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Insurance Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td><span class="badge badge-blue">{{ customer.client_id }}</span></td>
+                        <td>
+                            <div class="client-info">
+                                <i class="fas fa-user-circle"></i>
+                                <span>{{ customer.full_name }}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-gray">{{ customer.gender }}</span></td>
+                        <td>
+                            <a href="tel:{{ customer.contact }}" class="contact-link">
+                                <i class="fas fa-phone"></i>
+                                {{ customer.contact }}
+                            </a>
+                        </td>
+                        <td>
+                            <a href="mailto:{{ customer.email }}" class="contact-link">
+                                <i class="fas fa-envelope"></i>
+                                {{ customer.email }}
+                            </a>
+                        </td>
+                        <td><span class="badge badge-green">{{ customer.get_insurance_type_display }}</span></td>
+                        <td>
+                            {% if customer.is_active %}
+                                <span class="status-badge status-active">Active</span>
+                            {% else %}
+                                <span class="status-badge status-inactive">Inactive</span>
+                            {% endif %}
+                            <td>
+                                <div class="action-buttons">
+                                    <!-- Edit Button with Pen Icon -->
+                                    <a href="{% url 'edit_client' customer.id %}" class="btn-action btn-edit" title="Edit Client">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <!-- Delete Button with Bin Icon + Confirmation -->
+                                    <form action="{% url 'delete_client' customer.id %}" method="post" 
+                                        style="display: inline;" 
+                                        onsubmit="return confirm('Delete {{ customer.full_name|escapejs }}?\n\nThis action cannot be undone!');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-action btn-delete" title="Delete Client">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-users-slash"></i>
+                            <p>No clients found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Confirm Deletion</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong id="clientNameToDelete"></strong>?</p>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+            <button onclick="closeModal()" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button onclick="deleteClient()" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for deletion -->
+<form id="deleteClientForm" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+let clientToDelete = null;
+
+function confirmDelete(clientId, clientName) {
+    clientToDelete = clientId;
+    document.getElementById('clientNameToDelete').textContent = clientName;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+    clientToDelete = null;
+}
+
+function deleteClient() {
+    if (clientToDelete) {
+        const form = document.getElementById('deleteClientForm');
+        form.action = `/admin/client/delete/${clientToDelete}/`;
+        form.submit();
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('deleteModal');
+    if (event.target == modal) {
+        closeModal();
+    }
+}
+</script>
+{% endblock %}

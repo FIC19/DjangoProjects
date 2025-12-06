@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Payments - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="header-text">
+                <h1>My Payments</h1>
+                <p>View your payment history</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Paid -->
+    <div class="total-card">
+        <i class="fas fa-dollar-sign"></i>
+        <div>
+            <span class="total-label">Total Paid</span>
+            <span class="total-amount">${{ total_paid|floatformat:2 }}</span>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Policy</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td><span class="badge badge-blue">#{{ payment.id }}</span></td>
+                    <td>{{ payment.policy.get_policy_type_display }}</td>
+                    <td class="amount">${{ payment.payment_amount|floatformat:2 }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td><span class="badge badge-green">{{ payment.get_payment_type_display }}</span></td>
+                    <td>{{ payment.payment_date|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No payments made yet</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

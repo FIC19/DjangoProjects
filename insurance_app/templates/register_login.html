@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login / Register - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container-dual">
+        
+        <!-- LOGIN CARD -->
+        <div class="auth-card-dual login-card" id="auth-login-box" {% if show_register %}style="display:none;"{% endif %}>
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h2 class="auth-title">Staff Login</h2>
+                <p class="auth-subtitle">Access your insurance management portal</p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="login" value="1">
+                
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i>
+                        Username / Email
+                    </label>
+                    <input 
+                        type="text" 
+                        name="username" 
+                        id="username"
+                        placeholder="Enter your username or email" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i>
+                        Password
+                    </label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            name="password" 
+                            id="password"
+                            placeholder="Enter your password" 
+                            required
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye" id="password-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login to Dashboard</span>
+                </button>
+
+                <div class="auth-footer">
+                    <p class="auth-link-text">Don't have an account?</p>
+                    <a href="?register=true" class="auth-link">
+                        <i class="fas fa-user-plus"></i>
+                        Register as Client
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- REGISTER CARD -->
+        <div class="auth-card-dual register-card" id="auth-register-box" {% if not show_register %}style="display:none;"{% endif %}>
+            <div class="auth-header">
+                <div class="auth-icon auth-icon-register">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2 class="auth-title">Client Registration</h2>
+                <p class="auth-subtitle">Create your insurance account</p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="register" value="1">
+                
+                <div class="form-fields-scroll">
+                    <div class="form-group">
+                        <label for="full_name">
+                            <i class="fas fa-user"></i>
+                            Full Name
+                        </label>
+                        <input type="text" name="full_name" id="full_name" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" name="email" id="email" placeholder="john@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact">
+                                <i class="fas fa-phone"></i>
+                                Phone Number
+                            </label>
+                            <input type="text" name="contact" id="contact" placeholder="0700123456" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Address
+                        </label>
+                        <textarea name="address" id="address" rows="2" placeholder="Your address" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">
+                                <i class="fas fa-venus-mars"></i>
+                                Gender
+                            </label>
+                            <select name="gender" id="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date_of_birth">
+                                <i class="fas fa-calendar"></i>
+                                Date of Birth
+                            </label>
+                            <input type="date" name="date_of_birth" id="date_of_birth">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nationality">
+                                <i class="fas fa-flag"></i>
+                                Nationality
+                            </label>
+                            <input type="text" name="nationality" id="nationality" placeholder="Ugandan">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="insurance_type">
+                                <i class="fas fa-shield-alt"></i>
+                                Insurance Type
+                            </label>
+                            <select name="insurance_type" id="insurance_type" required>
+                                <option value="health">Health Insurance</option>
+                                <option value="education">Education Insurance</option>
+                                <option value="accidents">Accident Insurance</option>
+                                <option value="life">Life Insurance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg_password">
+                                <i class="fas fa-lock"></i>
+                                Password
+                            </label>
+                            <input type="password" name="password" id="reg_password" placeholder="Create password" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password_confirm">
+                                <i class="fas fa-lock"></i>
+                                Confirm Password
+                            </label>
+                            <input type="password" name="password_confirm" id="password_confirm" placeholder="Confirm password" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Complete Registration</span>
+                </button>
+
+                <div class="auth-footer">
+                    <p class="auth-link-text">Already have an account?</p>
+                    <a href="{% url 'login' %}" class="auth-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login Here
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(inputId + '-eye');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        eye.classList.remove('fa-eye');
+        eye.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        eye.classList.remove('fa-eye-slash');
+        eye.classList.add('fa-eye');
+    }
+}
+</script>
+{% endblock %}

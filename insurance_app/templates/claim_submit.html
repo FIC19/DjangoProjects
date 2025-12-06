@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Submit Claim - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card">
+        <div class="form-header">
+            <div class="form-icon">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <h2>Submit Insurance Claim</h2>
+            <p class="form-subtitle">Fill out the form to submit a new claim</p>
+        </div>
+
+        <form method="post" class="insurance-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="policy">
+                    <i class="fas fa-file-contract"></i>
+                    Select Policy
+                </label>
+                <select name="policy" id="policy" required>
+                    <option value="">Choose your policy</option>
+                    {% for policy in form.fields.policy.queryset %}
+                    <option value="{{ policy.id }}">{{ policy.get_policy_type_display }} - Coverage: ${{ policy.coverage_amount|floatformat:2 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="claim_amount">
+                    <i class="fas fa-dollar-sign"></i>
+                    Claim Amount
+                </label>
+                <input type="number" name="claim_amount" id="claim_amount" step="0.01" placeholder="0.00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">
+                    <i class="fas fa-file-alt"></i>
+                    Claim Description
+                </label>
+                <textarea name="description" id="description" rows="6" placeholder="Provide detailed information about your claim..." required></textarea>
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Note:</strong> Your claim will be reviewed by our team. You will be notified once a decision has been made.
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'claim_dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Claim
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

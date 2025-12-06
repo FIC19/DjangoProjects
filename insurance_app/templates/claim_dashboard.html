@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    
+    <!-- Welcome Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="header-text">
+                <h1>Welcome, {{ customer.full_name }}!</h1>
+                <p>Client ID: <strong>{{ customer.client_id }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">
+                <i class="fas fa-file-contract"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ active_policies.count }}</h3>
+                <p>Active Policies</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-green">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>${{ total_coverage|floatformat:0 }}</h3>
+                <p>Total Coverage</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-content">
+                <h3>${{ total_paid|floatformat:0 }}</h3>
+                <p>Total Paid</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-red">
+                <i class="fas fa-file-medical"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_claims }}</h3>
+                <p>Pending Claims</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="actions-grid">
+            <a href="{% url 'select_policy' %}" class="action-card">
+                <div class="action-icon action-icon-green">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3>Make Payment</h3>
+                <p>Pay your premium or installment</p>
+            </a>
+
+            <a href="{% url 'submit_claim' %}" class="action-card">
+                <div class="action-icon action-icon-blue">
+                    <i class="fas fa-file-medical"></i>
+                </div>
+                <h3>Submit Claim</h3>
+                <p>File a new insurance claim</p>
+            </a>
+
+            <a href="{% url 'policies' %}" class="action-card">
+                <div class="action-icon action-icon-orange">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h3>View Policies</h3>
+                <p>See all your policies</p>
+            </a>
+
+            <a href="{% url 'track_claim' %}" class="action-card">
+                <div class="action-icon action-icon-red">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>Track Claims</h3>
+                <p>Check your claim status</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Dashboard Content Grid -->
+    <div class="dashboard-grid">
+        
+        <!-- My Policies -->
+        <div class="card">
+            <div class="card-header">
+                <h2>My Policies</h2>
+                <a href="{% url 'policies' %}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="policy-list">
+                {% for policy in policies %}
+                <div class="policy-item">
+                    <div class="policy-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="policy-details">
+                        <h4>{{ policy.get_policy_type_display }}</h4>
+                        <p>Coverage: ${{ policy.coverage_amount|floatformat:2 }}</p>
+                        <p>Expires: {{ policy.expiration_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="policy-status">
+                        <span class="status-badge status-{{ policy.status }}">
+                            {{ policy.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No policies found</p>
+                    <a href="{% url 'services' %}" class="btn btn-primary">Browse Services</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Claims -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Recent Claims</h2>
+                <a href="{% url 'track_claim' %}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Claim #</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for claim in recent_claims %}
+                        <tr>
+                            <td><span class="badge badge-blue">#{{ claim.id }}</span></td>
+                            <td>${{ claim.claim_amount|floatformat:2 }}</td>
+                            <td>
+                                <span class="status-badge status-{{ claim.status }}">
+                                    {{ claim.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ claim.date_filed|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No claims submitted yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Recent Payments</h2>
+            <a href="{% url 'payment_list' %}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Policy</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in recent_payments %}
+                    <tr>
+                        <td><span class="badge badge-blue">#{{ payment.id }}</span></td>
+                        <td>{{ payment.policy.get_policy_type_display }}</td>
+                        <td class="amount">${{ payment.payment_amount|floatformat:2 }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td><span class="badge badge-green">{{ payment.get_payment_type_display }}</span></td>
+                        <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No payments made yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

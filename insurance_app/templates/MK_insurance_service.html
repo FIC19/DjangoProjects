@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Service Providers - MK Insurance{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <div class="header-text">
+                <h1>Service Providers</h1>
+                <p>Our trusted network of partnered service providers</p>
+            </div>
+        </div>
+        {% if user.is_staff %}
+        <div class="header-actions">
+            <a href="{% url 'add_service_provider' %}" class="btn-add-provider">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Service Provider</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <a href="?" class="tab {% if not provider_type %}active{% endif %}">All Providers</a>
+        <a href="?type=hospital" class="tab {% if provider_type == 'hospital' %}active{% endif %}">Hospitals</a>
+        <a href="?type=clinic" class="tab {% if provider_type == 'clinic' %}active{% endif %}">Clinics</a>
+        <a href="?type=pharmacy" class="tab {% if provider_type == 'pharmacy' %}active{% endif %}">Pharmacies</a>
+        <a href="?type=laboratory" class="tab {% if provider_type == 'laboratory' %}active{% endif %}">Laboratories</a>
+        <a href="?type=school" class="tab {% if provider_type == 'school' %}active{% endif %}">Schools</a>
+    </div>
+
+    <div class="providers-grid">
+        {% for provider in providers %}
+        <div class="provider-card">
+            <div class="provider-icon-large">
+                <i class="fas {% if provider.provider_type == 'hospital' %}fa-hospital{% elif provider.provider_type == 'clinic' %}fa-clinic-medical{% elif provider.provider_type == 'pharmacy' %}fa-pills{% elif provider.provider_type == 'laboratory' %}fa-microscope{% elif provider.provider_type == 'school' %}fa-school{% else %}fa-building{% endif %}"></i>
+            </div>
+            <h3>{{ provider.name }}</h3>
+            <span class="provider-type-badge">{{ provider.get_provider_type_display }}</span>
+            <div class="provider-details">
+                <p><i class="fas fa-map-marker-alt"></i> {{ provider.address }}</p>
+                <p><i class="fas fa-phone"></i> {{ provider.contact }}</p>
+                <p><i class="fas fa-envelope"></i> {{ provider.email }}</p>
+            </div>
+            
+            {% if user.is_staff %}
+            <div class="provider-actions">
+                <a href="{% url 'edit_service_provider' provider.id %}" class="btn-edit-small">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <button onclick="confirmDeleteProvider({{ provider.id }}, '{{ provider.name|escapejs }}')" class="btn-delete-small">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state-full">
+            <i class="fas fa-inbox"></i>
+            <p>No service providers found</p>
+            {% if user.is_staff %}
+            <a href="{% url 'add_service_provider' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Add First Provider
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if user.is_staff %}
+<!-- Delete Confirmation Modal -->
+<div id="deleteProviderModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Confirm Deletion</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong id="providerNameToDelete"></strong>?</p>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+            <button onclick="closeProviderModal()" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button onclick="deleteProvider()" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for deletion -->
+<form id="deleteProviderForm" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+let providerToDelete = null;
+
+function confirmDeleteProvider(providerId, providerName) {
+    providerToDelete = providerId;
+    document.getElementById('providerNameToDelete').textContent = providerName;
+    document.getElementById('deleteProviderModal').style.display = 'flex';
+}
+
+function closeProviderModal() {
+    document.getElementById('deleteProviderModal').style.display = 'none';
+    providerToDelete = null;
+}
+
+function deleteProvider() {
+    if (providerToDelete) {
+        const form = document.getElementById('deleteProviderForm');
+        form.action = `/admin/service-provider/delete/${providerToDelete}/`;
+        form.submit();
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('deleteProviderModal');
+    if (event.target == modal) {
+        closeProviderModal();
+    }
+}
+</script>
+{% endif %}
+{% endblock %}

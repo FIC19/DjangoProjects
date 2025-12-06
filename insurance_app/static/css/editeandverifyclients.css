@@ -1,0 +1,24 @@
+/* ========================================
+   EDIT CLIENT PAGE STYLES
+   ======================================== */
+
+.form-card.edit-card {
+    max-width: 900px;
+}
+
+.form-icon.edit-icon {
+    background: linear-gradient(135deg, #4a90e2 0%, #5c6ac4 100%);
+}
+
+/* ========================================
+   CLIENT VERIFY PAGE STYLES
+   ======================================== */
+
+.verify-icon {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+}
+
+.verification-card {
+    max-width: 600px;
+    margin: 2rem auto;
+}
